@@ -9,7 +9,13 @@ public class Main {
             if (c.equals("exit")){
                 break;
             }
-            System.out.println(c+": command not found");
+            else if((c.split(" "))[0].equals("echo")){
+                System.out.println(c.substring(5));
+            }
+            else{
+                System.out.println(c+": command not found");
+            }
+            
             
         }
         
