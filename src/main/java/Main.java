@@ -1,4 +1,6 @@
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.InputStreamReader;
 import java.util.Scanner;
 
 public class Main {
@@ -12,58 +14,95 @@ public class Main {
             System.out.print("$ ");
 
             String c = sc.nextLine();
-            String command = c.split(" ")[0];
+
+            if (c.isEmpty()) {
+                continue;
+            }
+
+            String[] parts = c.split(" ");
+            String command = parts[0];
 
             if (c.equals("exit")) {
                 break;
             }
 
             else if (command.equals("echo")) {
-                System.out.println(c.substring(5));
+                if (c.length() > 5)
+                    System.out.println(c.substring(5));
+                else
+                    System.out.println();
             }
 
             else if (command.equals("type")) {
 
-                String sub_command = c.substring(5);
+                String subCommand = c.substring(5);
 
-                if (sub_command.equals("echo") ||
-                    sub_command.equals("type") ||
-                    sub_command.equals("exit")) {
+                if (subCommand.equals("echo") ||
+                    subCommand.equals("type") ||
+                    subCommand.equals("exit")) {
 
-                    System.out.println(sub_command + " is a shell builtin");
+                    System.out.println(subCommand + " is a shell builtin");
                 }
 
                 else {
 
-                    String path = System.getenv("PATH");
+                    File executable = findExecutable(subCommand);
 
-                    String[] directories = path.split(File.pathSeparator);
-
-                    boolean found = false;
-
-                    for (String dir : directories) {
-
-                        File file = new File(dir, sub_command);
-
-                        if (file.exists() && file.canExecute()) {
-
-                            System.out.println(sub_command + " is " + file.getAbsolutePath());
-
-                            found = true;
-                            break;
-                        }
-                    }
-
-                    if (!found) {
-                        System.out.println(sub_command + ": not found");
+                    if (executable != null) {
+                        System.out.println(subCommand + " is " + executable.getAbsolutePath());
+                    } else {
+                        System.out.println(subCommand + ": not found");
                     }
                 }
             }
 
             else {
-                System.out.println(c + ": command not found");
-            }
 
+                File executable = findExecutable(command);
+
+                if (executable == null) {
+                    System.out.println(command + ": command not found");
+                    continue;
+                }
+
+                parts[0] = executable.getAbsolutePath();
+
+                ProcessBuilder pb = new ProcessBuilder(parts);
+
+                Process process = pb.start();
+
+                BufferedReader reader =
+                        new BufferedReader(
+                                new InputStreamReader(process.getInputStream()));
+
+                String line;
+
+                while ((line = reader.readLine()) != null) {
+                    System.out.println(line);
+                }
+
+                process.waitFor();
+            }
         }
+
+        sc.close();
+    }
+
+    private static File findExecutable(String command) {
+
+        String path = System.getenv("PATH");
+
+        String[] directories = path.split(File.pathSeparator);
+
+        for (String dir : directories) {
+
+            File file = new File(dir, command);
+
+            if (file.exists() && file.canExecute()) {
+                return file;
+            }
+        }
+
+        return null;
     }
 }
