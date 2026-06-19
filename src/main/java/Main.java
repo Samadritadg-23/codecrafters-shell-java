@@ -1,5 +1,5 @@
-
 import java.io.File;
+import java.util.ArrayList;
 import java.util.Scanner;
 
 public class Main {
@@ -23,19 +23,25 @@ public class Main {
                 continue;
             }
 
-            String[] parts = c.trim().split("\\s+");
+            String[] parts = parseCommand(c);
             String command = parts[0];
 
             if (command.equals("exit")) {
                 break;
-            } else if (command.equals("echo")) {
+            }
 
-                if (parts.length > 1) {
-                    System.out.println(c.substring(c.indexOf(' ') + 1));
-                } else {
-                    System.out.println();
+            else if (command.equals("echo")) {
+
+                for (int i = 1; i < parts.length; i++) {
+                    if (i > 1) {
+                        System.out.print(" ");
+                    }
+                    System.out.print(parts[i]);
                 }
-            } else if (command.equals("type")) {
+                System.out.println();
+            }
+
+            else if (command.equals("type")) {
 
                 if (parts.length < 2) {
                     continue;
@@ -60,25 +66,30 @@ public class Main {
                         System.out.println(subCommand + ": not found");
                     }
                 }
-            } else if (command.equals("pwd")) {
+            }
+
+            else if (command.equals("pwd")) {
                 System.out.println(currentDirectory);
-            } else if (command.equals("cd")) {
+            }
+
+            else if (command.equals("cd")) {
 
                 String newpath = parts[1];
                 File newdir;
 
-                // Check if the path is absolute
-                if("~".equals(newpath)){
+                if ("~".equals(newpath)) {
                     String home = System.getenv("HOME");
-                    newdir=new File(home);
+                    newdir = new File(home);
                 }
+
                 else if (new File(newpath).isAbsolute()) {
                     newdir = new File(newpath);
-                } else {
+                }
+
+                else {
                     newdir = new File(currentDirectory, newpath);
                 }
 
-                // Resolve . and ..
                 newdir = newdir.getCanonicalFile();
 
                 if (newdir.exists() && newdir.isDirectory()) {
@@ -86,7 +97,9 @@ public class Main {
                 } else {
                     System.out.println("cd: " + newpath + ": No such file or directory");
                 }
-            } else {
+            }
+
+            else {
 
                 File executable = findExecutable(command);
 
@@ -99,8 +112,8 @@ public class Main {
                 pb.environment().put(
                         "PATH",
                         executable.getParent()
-                        + File.pathSeparator
-                        + System.getenv("PATH"));
+                                + File.pathSeparator
+                                + System.getenv("PATH"));
 
                 pb.inheritIO();
 
@@ -110,6 +123,48 @@ public class Main {
         }
 
         sc.close();
+    }
+
+    private static String[] parseCommand(String input) {
+
+        ArrayList<String> parts = new ArrayList<>();
+        StringBuilder current = new StringBuilder();
+
+        boolean insideQuotes = false;
+
+        for (int i = 0; i < input.length(); i++) {
+
+            char ch = input.charAt(i);
+
+            if (ch == '\'') {
+                insideQuotes = !insideQuotes;
+            }
+
+            else if (Character.isWhitespace(ch)) {
+
+                if (insideQuotes) {
+                    current.append(ch);
+                }
+
+                else {
+
+                    if (current.length() > 0) {
+                        parts.add(current.toString());
+                        current.setLength(0);
+                    }
+                }
+            }
+
+            else {
+                current.append(ch);
+            }
+        }
+
+        if (current.length() > 0) {
+            parts.add(current.toString());
+        }
+
+        return parts.toArray(new String[0]);
     }
 
     private static File findExecutable(String command) {
