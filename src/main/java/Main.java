@@ -1,3 +1,4 @@
+
 import java.io.File;
 import java.util.Scanner;
 
@@ -27,18 +28,14 @@ public class Main {
 
             if (command.equals("exit")) {
                 break;
-            }
-
-            else if (command.equals("echo")) {
+            } else if (command.equals("echo")) {
 
                 if (parts.length > 1) {
                     System.out.println(c.substring(c.indexOf(' ') + 1));
                 } else {
                     System.out.println();
                 }
-            }
-
-            else if (command.equals("type")) {
+            } else if (command.equals("type")) {
 
                 if (parts.length < 2) {
                     continue;
@@ -63,25 +60,29 @@ public class Main {
                         System.out.println(subCommand + ": not found");
                     }
                 }
-            }
-
-            else if (command.equals("pwd")){
+            } else if (command.equals("pwd")) {
                 System.out.println(currentDirectory);
-            }
+            } else if (command.equals("cd")) {
 
-            else if(command.equals("cd")){
-                String newpath=parts[1];
-                File newdir=new File(newpath);
-                if (newdir.exists() && newdir.isDirectory()){
-                    currentDirectory=newdir.getCanonicalPath();
+                String newpath = parts[1];
+                File newdir;
+
+                // Check if the path is absolute
+                if (new File(newpath).isAbsolute()) {
+                    newdir = new File(newpath);
+                } else {
+                    newdir = new File(currentDirectory, newpath);
                 }
-                else{
+
+                // Resolve . and ..
+                newdir = newdir.getCanonicalFile();
+
+                if (newdir.exists() && newdir.isDirectory()) {
+                    currentDirectory = newdir.getCanonicalPath();
+                } else {
                     System.out.println("cd: " + newpath + ": No such file or directory");
                 }
-
-            }
-
-            else {
+            } else {
 
                 File executable = findExecutable(command);
 
@@ -94,8 +95,8 @@ public class Main {
                 pb.environment().put(
                         "PATH",
                         executable.getParent()
-                                + File.pathSeparator
-                                + System.getenv("PATH"));
+                        + File.pathSeparator
+                        + System.getenv("PATH"));
 
                 pb.inheritIO();
 
