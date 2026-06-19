@@ -6,6 +6,7 @@ public class Main {
     public static void main(String[] args) throws Exception {
 
         Scanner sc = new Scanner(System.in);
+        String currentDirectory = new File(".").getCanonicalPath();
 
         while (true) {
 
@@ -65,9 +66,19 @@ public class Main {
             }
 
             else if (command.equals("pwd")){
-                File f=new File(".");
-                String path=f.getCanonicalPath();
-                System.out.println(path);
+                System.out.println(currentDirectory);
+            }
+
+            else if(command.equals("cd")){
+                String newpath=parts[1];
+                File newdir=new File(newpath);
+                if (newdir.exists() && newdir.isDirectory()){
+                    currentDirectory=newdir.getCanonicalPath();
+                }
+                else{
+                    System.out.println("cd: " + newpath + ": No such file or directory");
+                }
+
             }
 
             else {
