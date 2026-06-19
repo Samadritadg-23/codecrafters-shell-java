@@ -47,7 +47,8 @@ public class Main {
 
                 if (subCommand.equals("echo")
                         || subCommand.equals("type")
-                        || subCommand.equals("exit")) {
+                        || subCommand.equals("exit")
+                        || subCommand.equals("pwd")) {
 
                     System.out.println(subCommand + " is a shell builtin");
                 } else {
