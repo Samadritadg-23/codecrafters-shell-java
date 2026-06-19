@@ -1,3 +1,4 @@
+
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Scanner;
@@ -28,9 +29,7 @@ public class Main {
 
             if (command.equals("exit")) {
                 break;
-            }
-
-            else if (command.equals("echo")) {
+            } else if (command.equals("echo")) {
 
                 for (int i = 1; i < parts.length; i++) {
                     if (i > 1) {
@@ -39,9 +38,7 @@ public class Main {
                     System.out.print(parts[i]);
                 }
                 System.out.println();
-            }
-
-            else if (command.equals("type")) {
+            } else if (command.equals("type")) {
 
                 if (parts.length < 2) {
                     continue;
@@ -66,13 +63,9 @@ public class Main {
                         System.out.println(subCommand + ": not found");
                     }
                 }
-            }
-
-            else if (command.equals("pwd")) {
+            } else if (command.equals("pwd")) {
                 System.out.println(currentDirectory);
-            }
-
-            else if (command.equals("cd")) {
+            } else if (command.equals("cd")) {
 
                 String newpath = parts[1];
                 File newdir;
@@ -80,13 +73,9 @@ public class Main {
                 if ("~".equals(newpath)) {
                     String home = System.getenv("HOME");
                     newdir = new File(home);
-                }
-
-                else if (new File(newpath).isAbsolute()) {
+                } else if (new File(newpath).isAbsolute()) {
                     newdir = new File(newpath);
-                }
-
-                else {
+                } else {
                     newdir = new File(currentDirectory, newpath);
                 }
 
@@ -97,9 +86,7 @@ public class Main {
                 } else {
                     System.out.println("cd: " + newpath + ": No such file or directory");
                 }
-            }
-
-            else {
+            } else {
 
                 File executable = findExecutable(command);
 
@@ -112,8 +99,8 @@ public class Main {
                 pb.environment().put(
                         "PATH",
                         executable.getParent()
-                                + File.pathSeparator
-                                + System.getenv("PATH"));
+                        + File.pathSeparator
+                        + System.getenv("PATH"));
 
                 pb.inheritIO();
 
@@ -130,31 +117,32 @@ public class Main {
         ArrayList<String> parts = new ArrayList<>();
         StringBuilder current = new StringBuilder();
 
-        boolean insideQuotes = false;
+        boolean insideSingleQuotes = false;
+        boolean insideDoubleQuotes = false;
 
         for (int i = 0; i < input.length(); i++) {
 
             char ch = input.charAt(i);
 
-            if (ch == '\'') {
-                insideQuotes = !insideQuotes;
-            }
-
+            // Toggle single quotes only if we're not inside double quotes
+            if (ch == '\'' && !insideDoubleQuotes) {
+                insideSingleQuotes = !insideSingleQuotes;
+            } // Toggle double quotes only if we're not inside single quotes
+            else if (ch == '"' && !insideSingleQuotes) {
+                insideDoubleQuotes = !insideDoubleQuotes;
+            } // Whitespace handling
             else if (Character.isWhitespace(ch)) {
 
-                if (insideQuotes) {
+                if (insideSingleQuotes || insideDoubleQuotes) {
                     current.append(ch);
-                }
-
-                else {
+                } else {
 
                     if (current.length() > 0) {
                         parts.add(current.toString());
                         current.setLength(0);
                     }
                 }
-            }
-
+            } // Normal character
             else {
                 current.append(ch);
             }
