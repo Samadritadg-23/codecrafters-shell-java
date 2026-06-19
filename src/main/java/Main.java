@@ -124,19 +124,33 @@ public class Main {
 
             char ch = input.charAt(i);
 
-            // Toggle single quotes only if we're not inside double quotes
+            // Handle backslash outside quotes
+            if (ch == '\\' && !insideSingleQuotes && !insideDoubleQuotes) {
+                if (i + 1 < input.length()) {
+                    current.append(input.charAt(i + 1));
+                    i++; // Skip the escaped character
+                }
+                continue;
+            }
+
+            // Toggle single quotes (only outside double quotes)
             if (ch == '\'' && !insideDoubleQuotes) {
                 insideSingleQuotes = !insideSingleQuotes;
-            } // Toggle double quotes only if we're not inside single quotes
-            else if (ch == '"' && !insideSingleQuotes) {
+                continue;
+            }
+
+            // Toggle double quotes (only outside single quotes)
+            if (ch == '"' && !insideSingleQuotes) {
                 insideDoubleQuotes = !insideDoubleQuotes;
-            } // Whitespace handling
-            else if (Character.isWhitespace(ch)) {
+                continue;
+            }
+
+            // Handle whitespace
+            if (Character.isWhitespace(ch)) {
 
                 if (insideSingleQuotes || insideDoubleQuotes) {
                     current.append(ch);
                 } else {
-
                     if (current.length() > 0) {
                         parts.add(current.toString());
                         current.setLength(0);
