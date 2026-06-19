@@ -68,7 +68,11 @@ public class Main {
                 File newdir;
 
                 // Check if the path is absolute
-                if (new File(newpath).isAbsolute()) {
+                if("~".equals(newpath)){
+                    String home = System.getenv("HOME");
+                    newdir=new File(home);
+                }
+                else if (new File(newpath).isAbsolute()) {
                     newdir = new File(newpath);
                 } else {
                     newdir = new File(currentDirectory, newpath);
