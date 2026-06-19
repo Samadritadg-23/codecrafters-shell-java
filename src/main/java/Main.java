@@ -192,23 +192,36 @@ if (errorRedirectFile != null) {
                 case "exit":
                     System.exit(0);
                     break;
+case "jobs":
 
 
-                    case "jobs":
+    for (int i = 0; i < jobs.size(); i++) {
 
 
-    for (Job job : jobs) {
+        Job job = jobs.get(i);
 
 
-        if (job.process.isAlive()) {
-
-
-            System.out.printf(
-                    "[%d]+  Running                 %s%n",
-                    job.id,
-                    job.command
-            );
+        if (!job.process.isAlive()) {
+            continue;
         }
+
+
+        char marker = ' ';
+
+
+        if (i == jobs.size() - 1) {
+            marker = '+';
+        } else if (i == jobs.size() - 2) {
+            marker = '-';
+        }
+
+
+        System.out.printf(
+                "[%d]%c  Running                 %s%n",
+                job.id,
+                marker,
+                job.command
+        );
     }
 
 
