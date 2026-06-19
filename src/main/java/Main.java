@@ -63,6 +63,12 @@ public class Main {
                 }
             }
 
+            else if (command.equals("pwd")){
+                File f=new File(".");
+                String path=f.getCanonicalPath();
+                System.out.println(path);
+            }
+
             else {
 
                 File executable = findExecutable(command);
@@ -72,12 +78,7 @@ public class Main {
                     continue;
                 }
 
-                // IMPORTANT: Don't replace parts[0] with the absolute path.
-                // The tester expects argv[0] to remain the original command name.
-
                 ProcessBuilder pb = new ProcessBuilder(parts);
-
-                // Ensure the executable can still be found.
                 pb.environment().put(
                         "PATH",
                         executable.getParent()
