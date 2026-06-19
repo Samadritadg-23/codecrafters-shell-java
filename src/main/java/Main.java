@@ -114,60 +114,91 @@ public class Main {
 
     private static String[] parseCommand(String input) {
 
-        ArrayList<String> parts = new ArrayList<>();
-        StringBuilder current = new StringBuilder();
+    ArrayList<String> parts = new ArrayList<>();
+    StringBuilder current = new StringBuilder();
 
-        boolean insideSingleQuotes = false;
-        boolean insideDoubleQuotes = false;
+    boolean insideSingleQuotes = false;
+    boolean insideDoubleQuotes = false;
 
-        for (int i = 0; i < input.length(); i++) {
+    for (int i = 0; i < input.length(); i++) {
 
-            char ch = input.charAt(i);
+        char ch = input.charAt(i);
 
-            // Handle backslash outside quotes
-            if (ch == '\\' && !insideSingleQuotes && !insideDoubleQuotes) {
+        // Backslash handling
+        if (ch == '\\') {
+
+            // Outside quotes: escape every next character
+            if (!insideSingleQuotes && !insideDoubleQuotes) {
                 if (i + 1 < input.length()) {
                     current.append(input.charAt(i + 1));
-                    i++; // Skip the escaped character
+                    i++;
                 }
                 continue;
             }
 
-            // Toggle single quotes (only outside double quotes)
-            if (ch == '\'' && !insideDoubleQuotes) {
-                insideSingleQuotes = !insideSingleQuotes;
-                continue;
-            }
+            // Inside double quotes
+            if (insideDoubleQuotes) {
 
-            // Toggle double quotes (only outside single quotes)
-            if (ch == '"' && !insideSingleQuotes) {
-                insideDoubleQuotes = !insideDoubleQuotes;
-                continue;
-            }
+                if (i + 1 < input.length()) {
 
-            // Handle whitespace
-            if (Character.isWhitespace(ch)) {
+                    char next = input.charAt(i + 1);
 
-                if (insideSingleQuotes || insideDoubleQuotes) {
-                    current.append(ch);
-                } else {
-                    if (current.length() > 0) {
-                        parts.add(current.toString());
-                        current.setLength(0);
+                    // Only \" and \\ are special in this stage
+                    if (next == '"' || next == '\\') {
+                        current.append(next);
+                        i++;
+                    } else {
+                        // Keep the backslash literally
+                        current.append('\\');
                     }
+                } else {
+                    current.append('\\');
                 }
-            } // Normal character
-            else {
-                current.append(ch);
+
+                continue;
             }
+
+            // Inside single quotes: backslash is literal
+            current.append('\\');
+            continue;
         }
 
-        if (current.length() > 0) {
-            parts.add(current.toString());
+        // Single quotes toggle (unless inside double quotes)
+        if (ch == '\'' && !insideDoubleQuotes) {
+            insideSingleQuotes = !insideSingleQuotes;
+            continue;
         }
 
-        return parts.toArray(new String[0]);
+        // Double quotes toggle (unless inside single quotes)
+        if (ch == '"' && !insideSingleQuotes) {
+            insideDoubleQuotes = !insideDoubleQuotes;
+            continue;
+        }
+
+        // Whitespace
+        if (Character.isWhitespace(ch)) {
+
+            if (insideSingleQuotes || insideDoubleQuotes) {
+                current.append(ch);
+            } else {
+                if (current.length() > 0) {
+                    parts.add(current.toString());
+                    current.setLength(0);
+                }
+            }
+
+            continue;
+        }
+
+        current.append(ch);
     }
+
+    if (current.length() > 0) {
+        parts.add(current.toString());
+    }
+
+    return parts.toArray(new String[0]);
+}
 
     private static File findExecutable(String command) {
 
